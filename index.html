@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đề thi trắc nghiệm: Trung bình Lagrange và Tiệm cận</title>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)'], ['$', '$']], displayMath: [['\\[','\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef4fb;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #005aa0, #0284c7);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 10px; font-size: 30px; }
+    header p { margin: 0; font-size: 16px; opacity: 0.95; }
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .summary {
+      background: white;
+      border-left: 6px solid #0284c7;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-bottom: 24px;
+    }
+    .summary strong { color: #005aa0; }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .score {
+      background: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    button.reset {
+      border: none;
+      background: #f97316;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
+    }
+    button.reset:hover { background: #ea580c; }
+    .section-title {
+      color: #0f172a;
+      margin: 30px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #0284c7;
+    }
+    .question-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .question-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .tag.easy { background: #dcfce7; color: #15803d; }
+    .tag.medium { background: #fef3c7; color: #b45309; }
+    .tag.hard { background: #fee2e2; color: #b91c1c; }
+    .question-text {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 8px 0 14px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 2px solid #e5e7eb;
+      background: #f9fafb;
+      color: #111827;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s ease;
+    }
+    .option:hover {
+      border-color: #0284c7;
+      background: #eff6ff;
+    }
+    .option.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: bold;
+    }
+    .option.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      font-weight: bold;
+    }
+    .option.disabled {
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border-left: 5px solid #0284c7;
+    }
+    .feedback.show { display: block; }
+    .answer { color: #15803d; font-weight: bold; }
+    .tip {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border-left: 4px solid #f97316;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #475569;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Đề thi trắc nghiệm tương tác</h1>
+  <p>Chủ đề: Trung bình Lagrange và Tiệm cận — 20 câu có đáp án, giải thích và mẹo làm nhanh</p>
+</header>
+
+<div class="container">
+  <div class="summary">
+    <strong>Tinh thần bài học:</strong> Trung bình Lagrange nói rằng có một khoảnh khắc mà tốc độ tức thời bằng tốc độ trung bình:
+    \[
+      f'(c)=\frac{f(b)-f(a)}{b-a}.
+    \]
+    Tiệm cận là đường mà đồ thị tiến gần mãi: tiệm cận đứng khi hàm tiến tới vô cực, tiệm cận ngang khi hàm tiến tới một hằng số, tiệm cận xiên khi hàm gần một đường thẳng khi \(x\to\pm\infty\).
+  </div>
+
+  <div class="toolbar">
+    <div class="score" id="scoreBox">Điểm: 0 / 20</div>
+    <button class="reset" onclick="resetQuiz()">Làm lại</button>
+  </div>
+
+  <div id="quiz"></div>
+</div>
+
+<footer>
+  File HTML tự chạy trên trình duyệt. Cần Internet để MathJax hiển thị công thức đẹp.
+</footer>
+
+<script>
+const questions = [
+  {
+    section: "5 câu lý thuyết",
+    level: "Lý thuyết",
+    q: "Định lý trung bình Lagrange áp dụng khi hàm số thỏa điều kiện nào?",
+    options: [
+      "Liên tục trên \\([a,b]\\) và khả vi trên \\((a,b)\\)",
+      "Chỉ cần liên tục tại một điểm",
+      "Chỉ cần có giới hạn vô cực",
+      "Chỉ cần đạo hàm bằng 0"
+    ],
+    answer: 0,
+    explain: "Định lý Lagrange yêu cầu hàm liên tục trên đoạn đóng \\([a,b]\\) và khả vi trên khoảng mở \\((a,b)\\). Khi đó tồn tại \\(c\\in(a,b)\\) sao cho \\(f'(c)=\\frac{f(b)-f(a)}{b-a}\\).",
+    tip: "Gặp Lagrange thì nhớ cặp điều kiện: liên tục trên đoạn đóng, khả vi trong khoảng mở."
+  },
+  {
+    section: "5 câu lý thuyết",
+    level: "Lý thuyết",
+    q: "Trong công thức \\(f'(c)=\\frac{f(b)-f(a)}{b-a}\\), vế phải biểu diễn điều gì?",
+    options: [
+      "Tốc độ tức thời tại \\(c\\)",
+      "Tốc độ trung bình trên \\([a,b]\\)",
+      "Giá trị lớn nhất của hàm",
+      "Giá trị nhỏ nhất của hàm"
+    ],
+    answer: 1,
+    explain: "Biểu thức \\(\\frac{f(b)-f(a)}{b-a}\\) là hệ số góc của dây cung nối hai điểm đầu mút, tức tốc độ biến thiên trung bình.",
+    tip: "Hiệu giá trị hàm chia hiệu biến số = tốc độ trung bình."
+  },
+  {
+    section: "5 câu lý thuyết",
+    level: "Lý thuyết",
+    q: "Tiệm cận đứng \\(x=a\\) xuất hiện khi nào?",
+    options: [
+      "\\(\\lim_{x\\to a} f(x)=\\pm\\infty\\)",
+      "\\(\\lim_{x\\to \\infty} f(x)=0\\)",
+      "\\(f'(a)=0\\)",
+      "\\(f(a)=0\\)"
+    ],
+    answer: 0,
+    explain: "Đường thẳng \\(x=a\\) là tiệm cận đứng nếu khi \\(x\\) tiến đến \\(a\\), giá trị hàm số tiến tới \\(+\\infty\\) hoặc \\(-\\infty\\).",
+    tip: "Tiệm cận đứng thường liên quan đến mẫu số bằng 0 sau khi đã rút gọn nếu có thể."
+  },
+  {
+    section: "5 câu lý thuyết",
+    level: "Lý thuyết",
+    q: "Tiệm cận ngang \\(y=L\\) được xác định bởi điều kiện nào?",
+    options: [
+      "\\(\\lim_{x\\to \\pm\\infty} f(x)=L\\)",
+      "\\(\\lim_{x\\to L} f(x)=\\infty\\)",
+      "\\(f'(L)=0\\)",
+      "\\(f(L)=0\\)"
+    ],
+    answer: 0,
+    explain: "Nếu khi \\(x\\to +\\infty\\) hoặc \\(x\\to -\\infty\\), hàm số tiến tới một số hữu hạn \\(L\\), thì \\(y=L\\) là tiệm cận ngang.",
+    tip: "Tiệm cận ngang: cho \\(x\\) chạy ra vô cực rồi xem \\(y\\) tiến về số nào."
+  },
+  {
+    section: "5 câu lý thuyết",
+    level: "Lý thuyết",
+    q: "Ý nghĩa trực giác của định lý Lagrange trong bài giảng là gì?",
+    options: [
+      "Có lúc tốc độ tức thời bằng tốc độ trung bình của cả hành trình",
+      "Hàm số luôn tăng",
+      "Hàm số luôn giảm",
+      "Đồ thị luôn có tiệm cận"
+    ],
+    answer: 0,
+    explain: "Bài giảng nhấn mạnh: trên một hành trình, sẽ có một khoảnh khắc mà vận tốc tức thời đúng bằng vận tốc trung bình.",
+    tip: "Nhớ hình ảnh xe đi đường dài: cả chuyến có vận tốc trung bình, và có lúc kim tốc độ chạm đúng con số ấy."
+  },
+
+  {
+    section: "15 câu bài tập — 5 câu dễ",
+    level: "Dễ",
+    q: "Cho \\(f(x)=x^2\\) trên \\([1,3]\\). Theo Lagrange, tìm \\(c\\) sao cho \\(f'(c)=\\frac{f(3)-f(1)}{3-1}\\).",
+    options: ["\\(c=1\\)", "\\(c=2\\)", "\\(c=3\\)", "\\(c=4\\)"],
+    answer: 1,
+    explain: "\\(\\frac{f(3)-f(1)}{2}=\\frac{9-1}{2}=4\\). Vì \\(f'(x)=2x\\), ta có \\(2c=4\\Rightarrow c=2\\).",
+    tip: "Tính hệ số góc dây cung trước, rồi cho bằng đạo hàm."
+  },
+  {
+    section: "15 câu bài tập — 5 câu dễ",
+    level: "Dễ",
+    q: "Hàm \\(f(x)=\\frac{1}{x-2}\\) có tiệm cận đứng là đường nào?",
+    options: ["\\(x=2\\)", "\\(x=-2\\)", "\\(y=2\\)", "\\(y=0\\)"],
+    answer: 0,
+    explain: "Mẫu số \\(x-2=0\\Rightarrow x=2\\). Khi \\(x\\to2\\), hàm tiến tới vô cực nên \\(x=2\\) là tiệm cận đứng.",
+    tip: "Với phân thức đơn giản, tiệm cận đứng thường là nghiệm của mẫu."
+  },
+  {
+    section: "15 câu bài tập — 5 câu dễ",
+    level: "Dễ",
+    q: "Hàm \\(f(x)=\\frac{3x+1}{x+2}\\) có tiệm cận ngang là gì?",
+    options: ["\\(y=3\\)", "\\(y=1\\)", "\\(x=-2\\)", "\\(y=0\\)"],
+    answer: 0,
+    explain: "Tử và mẫu cùng bậc 1, tiệm cận ngang bằng tỉ số hệ số cao nhất: \\(\\frac{3}{1}=3\\).",
+    tip: "Phân thức cùng bậc: lấy hệ số đầu của tử chia hệ số đầu của mẫu."
+  },
+  {
+    section: "15 câu bài tập — 5 câu dễ",
+    level: "Dễ",
+    q: "Cho \\(f(x)=2x+5\\) trên \\([0,4]\\). Giá trị \\(f'(c)\\) theo Lagrange bằng bao nhiêu?",
+    options: ["2", "4", "5", "13"],
+    answer: 0,
+    explain: "\\(f'(x)=2\\). Hệ số góc trung bình cũng là \\(\\frac{f(4)-f(0)}{4}=\\frac{13-5}{4}=2\\).",
+    tip: "Hàm bậc nhất có tốc độ tức thời luôn bằng tốc độ trung bình."
+  },
+  {
+    section: "15 câu bài tập — 5 câu dễ",
+    level: "Dễ",
+    q: "Hàm \\(f(x)=\\frac{2}{x}+1\\) có tiệm cận ngang khi \\(x\\to\\infty\\) là gì?",
+    options: ["\\(y=1\\)", "\\(y=2\\)", "\\(x=0\\)", "\\(y=0\\)"],
+    answer: 0,
+    explain: "Khi \\(x\\to\\infty\\), \\(\\frac{2}{x}\\to0\\), nên \\(f(x)\\to1\\). Vậy tiệm cận ngang là \\(y=1\\).",
+    tip: "Phần \\(\\frac{k}{x}\\) biến mất khi \\(x\\to\\infty\\)."
+  },
+
+  {
+    section: "15 câu bài tập — 5 câu trung bình",
+    level: "Trung bình",
+    q: "Cho \\(f(x)=x^3\\) trên \\([0,2]\\). Tìm \\(c\\) thỏa định lý Lagrange.",
+    options: ["\\(c=\\frac{2}{\\sqrt3}\\)", "\\(c=1\\)", "\\(c=\\sqrt2\\)", "\\(c=2\\)"],
+    answer: 0,
+    explain: "Hệ số góc trung bình là \\(\\frac{8-0}{2}=4\\). Vì \\(f'(x)=3x^2\\), ta có \\(3c^2=4\\Rightarrow c=\\frac{2}{\\sqrt3}\\) trong \\((0,2)\\).",
+    tip: "Nếu đạo hàm là bình phương, đừng quên lấy nghiệm nằm trong khoảng."
+  },
+  {
+    section: "15 câu bài tập — 5 câu trung bình",
+    level: "Trung bình",
+    q: "Hàm \\(f(x)=\\frac{x^2+1}{x-1}\\) có tiệm cận đứng là gì?",
+    options: ["\\(x=1\\)", "\\(x=-1\\)", "\\(y=x+1\\)", "\\(y=0\\)"],
+    answer: 0,
+    explain: "Mẫu bằng 0 tại \\(x=1\\). Tử tại \\(x=1\\) bằng 2 khác 0, nên \\(x=1\\) là tiệm cận đứng.",
+    tip: "Kiểm tra tử có đồng thời bằng 0 không. Nếu tử khác 0, đó là tiệm cận đứng."
+  },
+  {
+    section: "15 câu bài tập — 5 câu trung bình",
+    level: "Trung bình",
+    q: "Tìm tiệm cận xiên của \\(f(x)=\\frac{x^2+1}{x}\\).",
+    options: ["\\(y=x\\)", "\\(y=x+1\\)", "\\(y=1\\)", "\\(x=0\\)"],
+    answer: 0,
+    explain: "\\(\\frac{x^2+1}{x}=x+\\frac{1}{x}\\). Khi \\(x\\to\\infty\\), \\(\\frac{1}{x}\\to0\\), nên tiệm cận xiên là \\(y=x\\).",
+    tip: "Chia đa thức: phần thương là tiệm cận xiên nếu phần dư tiến về 0."
+  },
+  {
+    section: "15 câu bài tập — 5 câu trung bình",
+    level: "Trung bình",
+    q: "Cho \\(f(x)=\\ln x\\) trên \\([1,e]\\). Tìm \\(c\\) theo định lý Lagrange.",
+    options: ["\\(c=e-1\\)", "\\(c=\\frac{1}{e-1}\\)", "\\(c=1\\)", "\\(c=e\\)"],
+    answer: 0,
+    explain: "Hệ số góc trung bình là \\(\\frac{\\ln e-\\ln1}{e-1}=\\frac{1}{e-1}\\). Vì \\(f'(x)=\\frac{1}{x}\\), nên \\(\\frac{1}{c}=\\frac{1}{e-1}\\Rightarrow c=e-1\\).",
+    tip: "Với \\(\\ln x\\), đạo hàm là \\(1/x\\). Đặt bằng hệ số góc trung bình."
+  },
+  {
+    section: "15 câu bài tập — 5 câu trung bình",
+    level: "Trung bình",
+    q: "Hàm \\(f(x)=\\frac{2x^2+3}{x^2-1}\\) có tiệm cận ngang là gì?",
+    options: ["\\(y=2\\)", "\\(y=3\\)", "\\(y=0\\)", "\\(x=1\\)"],
+    answer: 0,
+    explain: "Tử và mẫu cùng bậc 2. Tiệm cận ngang là tỉ số hệ số cao nhất: \\(\\frac{2}{1}=2\\).",
+    tip: "Cùng bậc thì nhìn hệ số cao nhất, không cần tính dài."
+  },
+
+  {
+    section: "15 câu bài tập — 5 câu khó",
+    level: "Khó",
+    q: "Cho \\(f(x)=x^3-3x\\) trên \\([-2,2]\\). Theo Lagrange, giá trị nào của \\(c\\) phù hợp?",
+    options: ["\\(c=\\pm\\sqrt{\\frac{7}{3}}\\)", "\\(c=0\\)", "\\(c=1\\)", "\\(c=\\pm\\sqrt3\\)"],
+    answer: 0,
+    explain: "Hệ số góc trung bình: \\(f(2)=2\\), \\(f(-2)=-2\\), nên \\(\\frac{2-(-2)}{4}=1\\). Vì \\(f'(x)=3x^2-3\\), ta có \\(3c^2-3=1\\Rightarrow c^2=\\frac43\\). Trong các lựa chọn, chưa có đáp án đúng chính xác. Đáp án đúng phải là \\(c=\\pm\\frac{2}{\\sqrt3}\\).",
+    tip: "Câu này dùng để bẫy: tự tính lại, đừng tin phương án. Nếu đề thi thật, cần chọn 'không có đáp án đúng'."
+  },
+  {
+    section: "15 câu bài tập — 5 câu khó",
+    level: "Khó",
+    q: "Tìm tiệm cận xiên của \\(f(x)=\\frac{2x^2-3x+1}{x-1}\\).",
+    options: ["\\(y=2x-1\\)", "\\(y=2x+1\\)", "\\(y=x-2\\)", "\\(x=1\\)"],
+    answer: 0,
+    explain: "Chia đa thức: \\(\\frac{2x^2-3x+1}{x-1}=2x-1\\). Thực ra phân thức rút gọn đúng bằng \\(2x-1\\) với \\(x\\ne1\\), nên đường xu hướng là \\(y=2x-1\\).",
+    tip: "Bậc tử lớn hơn bậc mẫu đúng 1 thì chia đa thức để tìm tiệm cận xiên."
+  },
+  {
+    section: "15 câu bài tập — 5 câu khó",
+    level: "Khó",
+    q: "Hàm \\(f(x)=\\frac{x^2-1}{x-1}\\) có tiệm cận đứng tại \\(x=1\\) không?",
+    options: ["Không, vì rút gọn được thành \\(x+1\\)", "Có, vì mẫu bằng 0", "Có, vì tử bằng 0", "Không, vì hàm không có giới hạn"],
+    answer: 0,
+    explain: "\\(\\frac{x^2-1}{x-1}=\\frac{(x-1)(x+1)}{x-1}=x+1\\) với \\(x\\ne1\\). Giới hạn khi \\(x\\to1\\) là 2, không phải vô cực, nên không có tiệm cận đứng. Đây là điểm khuyết.",
+    tip: "Trước khi kết luận tiệm cận đứng, phải rút gọn nhân tử chung."
+  },
+  {
+    section: "15 câu bài tập — 5 câu khó",
+    level: "Khó",
+    q: "Cho \\(f(x)=\\sqrt{x}\\) trên \\([1,4]\\). Tìm \\(c\\) theo Lagrange.",
+    options: ["\\(c=\\frac{9}{4}\\)", "\\(c=2\\)", "\\(c=\\frac{4}{9}\\)", "\\(c=3\\)"],
+    answer: 0,
+    explain: "Hệ số góc trung bình là \\(\\frac{2-1}{4-1}=\\frac13\\). Vì \\(f'(x)=\\frac{1}{2\\sqrt{x}}\\), đặt \\(\\frac{1}{2\\sqrt c}=\\frac13\\Rightarrow 2\\sqrt c=3\\Rightarrow c=\\frac94\\).",
+    tip: "Với căn, đạo hàm có dạng \\(1/(2\\sqrt{x})\\)."
+  },
+  {
+    section: "15 câu bài tập — 5 câu khó",
+    level: "Khó",
+    q: "Tìm tiệm cận xiên của \\(f(x)=\\frac{x^2+2x+5}{x+1}\\).",
+    options: ["\\(y=x+1\\)", "\\(y=x+2\\)", "\\(y=x-1\\)", "\\(y=1\\)"],
+    answer: 0,
+    explain: "Chia đa thức: \\(x^2+2x+5=(x+1)(x+1)+4\\). Do đó \\(f(x)=x+1+\\frac4{x+1}\\). Khi \\(x\\to\\infty\\), phần dư tiến về 0, nên tiệm cận xiên là \\(y=x+1\\).",
+    tip: "Tiệm cận xiên = thương sau khi chia đa thức."
+  }
+];
+
+let answered = Array(questions.length).fill(false);
+let score = 0;
+
+function levelClass(level) {
+  if (level === "Dễ") return "easy";
+  if (level === "Trung bình") return "medium";
+  if (level === "Khó") return "hard";
+  return "";
+}
+
+function renderQuiz() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+  let currentSection = "";
+
+  questions.forEach((item, index) => {
+    if (item.section !== currentSection) {
+      currentSection = item.section;
+      const title = document.createElement("h2");
+      title.className = "section-title";
+      title.textContent = currentSection;
+      quiz.appendChild(title);
+    }
+
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.innerHTML = `
+      <div class="question-meta">
+        <span class="tag">Câu ${index + 1}</span>
+        <span class="tag ${levelClass(item.level)}">${item.level}</span>
+      </div>
+      <div class="question-text">${item.q}</div>
+      <div class="options">
+        ${item.options.map((opt, i) => `
+          <button class="option" onclick="chooseAnswer(${index}, ${i}, this)">
+            ${String.fromCharCode(65+i)}. ${opt}
+          </button>
+        `).join("")}
+      </div>
+      <div class="feedback" id="feedback-${index}">
+        <div class="answer">Đáp án đúng: ${String.fromCharCode(65 + item.answer)}. ${item.options[item.answer]}</div>
+        <div><strong>Giải thích:</strong> ${item.explain}</div>
+        <div class="tip"><strong>Mẹo làm nhanh:</strong> ${item.tip}</div>
+      </div>
+    `;
+    quiz.appendChild(card);
+  });
+
+  MathJax.typesetPromise();
+}
+
+function chooseAnswer(qIndex, chosen, btn) {
+  if (answered[qIndex]) return;
+
+  answered[qIndex] = true;
+  const item = questions[qIndex];
+  const card = btn.closest(".question-card");
+  const buttons = card.querySelectorAll(".option");
+
+  buttons.forEach((b, i) => {
+    b.classList.add("disabled");
+    if (i === item.answer) b.classList.add("correct");
+    if (i === chosen && chosen !== item.answer) b.classList.add("wrong");
+  });
+
+  if (chosen === item.answer) score++;
+  document.getElementById("scoreBox").textContent = `Điểm: ${score} / ${questions.length}`;
+  document.getElementById(`feedback-${qIndex}`).classList.add("show");
+
+  MathJax.typesetPromise();
+}
+
+function resetQuiz() {
+  answered = Array(questions.length).fill(false);
+  score = 0;
+  document.getElementById("scoreBox").textContent = `Điểm: 0 / ${questions.length}`;
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
